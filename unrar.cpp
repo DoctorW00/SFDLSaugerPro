@@ -14,6 +14,8 @@ UnRAR::UnRAR(QStringList data) : data(data)
     mutex.unlock();
 }
 
+#ifndef Q_OS_IOS
+
 UnRAR::~UnRAR()
 {
     if (p) {
@@ -133,4 +135,4 @@ void UnRAR::ReadOut()
     }
 }
 
-
+#endif
