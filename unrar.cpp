@@ -135,4 +135,19 @@ void UnRAR::ReadOut()
     }
 }
 
+#else
+
+UnRAR::~UnRAR()
+{
+}
+
+void UnRAR::startUnRAR()
+{
+    emit error(tr("Entpacken mit externem unrar wird auf iOS nicht unterstützt."));
+}
+
+void UnRAR::ReadOut()
+{
+}
+
 #endif
