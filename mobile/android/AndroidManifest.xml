@@ -33,7 +33,6 @@
         android:requestLegacyExternalStorage="true"
         android:allowBackup="true"
         android:fullBackupOnly="false"
-        android:extractNativeLibs="true"
         android:enableOnBackInvokedCallback="true">
 
         <activity
