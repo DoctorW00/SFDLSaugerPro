@@ -13,7 +13,9 @@
 #include <QJsonArray>
 #include <QRegularExpression>
 #include <QTimer>
+#ifndef Q_OS_IOS
 #include <QProcess>
+#endif
 #include <QMap>
 #include <QMutex>
 #include <QMutexLocker>
@@ -530,7 +532,15 @@ void HeadlessApp::chkAllTabDownloadsAreDone(const QString &tabID)
 void HeadlessApp::shutdownPC()
 {
     if(!m_config._shutdown_pc) return;
+
+#if defined(Q_OS_WIN)
     QProcess::startDetached("shutdown", QStringList() << "/s" << "/t" << "0");
+#elif defined(Q_OS_MACOS)
+    QProcess::startDetached("osascript", QStringList()
+        << "-e" << "tell application \"System Events\" to shut down");
+#elif defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
+    QProcess::startDetached("systemctl", QStringList() << "poweroff");
+#endif
 }
 
 void HeadlessApp::createSpeedreport(const QString &tabID)
