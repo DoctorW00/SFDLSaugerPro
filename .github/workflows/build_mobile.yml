@@ -83,15 +83,6 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-#      - name: Install Qt6 for iOS
-#        uses: jurplel/install-qt-action@v4
-#        with:
-#          version: ${{ env.QT_VERSION }}
-#          host: 'mac'
-#          target: 'ios'
-#          modules: 'qt5compat'
-#          cache: 'true'
-
       - name: Install Qt (iOS)
         uses: jurplel/install-qt-action@v4
         with:
@@ -103,6 +94,7 @@ jobs:
 
       - name: Configure & Build iOS App
         run: |
+          set -o pipefail
           qt-cmake -S ${{ env.MOBILE_DIR }} -B build-ios \
             -G Xcode \
             -DCMAKE_OSX_ARCHITECTURES=arm64
@@ -110,7 +102,11 @@ jobs:
             -sdk iphoneos \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY=""
+            CODE_SIGN_IDENTITY="" 2>&1 | tee build-ios.log || {
+              echo "=== Fehler ==="
+              grep -nE "error:|fatal error:|Undefined symbols|ld: " build-ios.log | head -n 40
+              exit 1
+            }
 
       - name: Package IPA
         run: |
