@@ -1,6 +1,18 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+QT_ROOT="${QT_ROOT:-${QT_ROOT_DIR:-}}"
+export QMAKE="${QMAKE:-$QT_ROOT/bin/qmake}"
+
+if [ -z "$QT_ROOT" ] || [ ! -x "$QMAKE" ]; then
+    echo "qmake nicht gefunden: QMAKE='$QMAKE' QT_ROOT='$QT_ROOT'" >&2
+    exit 1
+fi
+
+export PATH="$QT_ROOT/bin:$PATH"
+export LD_LIBRARY_PATH="$QT_ROOT/lib:${LD_LIBRARY_PATH:-}"
+echo "Verwende Qt: $QT_ROOT"
+
 ARCH="$(uname -m)"
 BUILD_DIR="build-linux-$ARCH"
 APPDIR="SFDLSaugerPro.AppDir"
@@ -39,7 +51,6 @@ GST_BIN="tools/linuxdeploy-plugin-gstreamer"
 chmod +x "$LD_BIN" "$QT_BIN" "$GST_BIN"
 
 export PATH="$PWD/tools:$PATH"
-export QMAKE="${QT_ROOT}/bin/qmake"
 export EXTRA_QT_PLUGINS="multimedia"
 export APPIMAGE_EXTRACT_AND_RUN=1
 export OUTPUT="SFDLSaugerPro-v${VERSION}-${ARCH}.AppImage"
