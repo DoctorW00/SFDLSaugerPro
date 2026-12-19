@@ -10,6 +10,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Fix CRLF line endings in scripts
+        run: |
+          find scripts -type f -name "*.sh" -exec perl -pi -e 's/\r$//' {} +
+
       - name: Install Qt6 & Build Tools via Homebrew
         run: |
           brew update
