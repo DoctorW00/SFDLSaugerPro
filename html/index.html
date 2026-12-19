@@ -1,0 +1,162 @@
+﻿<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SFDLSauger Pro WebGUI</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="app">
+<header class="topbar">
+    <img class="logo" src="%%LOGO_BASE64%%" alt="logo">
+    <h1>SFDLSauger Pro</h1>
+    <span class="status" :class="{on: serverUp}">Webserver {{ serverUp ? 'aktiv' : 'offline' }}</span>
+  </header>
+
+  <nav class="nav">
+    <button class="nav-btn" :class="{active: page === 'downloads'}" @click="go('downloads')">Downloads</button>
+    <button class="nav-btn" :class="{active: page === 'settings'}" @click="go('settings')">Einstellungen</button>
+    <button class="nav-btn" :class="{active: page === 'files'}" @click="go('files')">Datei-Browser</button>
+  </nav>
+
+  <!-- ================= Seite: Downloads ================= -->
+  <section v-if="page === 'downloads'">
+    <section class="card upload-card">
+      <h2>SFDL Datei hochladen</h2>
+      <p class="hint">Eine .sfdl-Datei auswählen – der Download startet automatisch als neuer Tab.</p>
+      <input type="file" accept=".sfdl" ref="fileInput" @change="onFileChosen">
+      <button class="btn primary" :disabled="uploading || !selectedFile" @click="uploadSfdl">
+        {{ uploading ? 'Lädt…' : 'Hochladen & starten' }}
+      </button>
+    </section>
+
+    <section class="card">
+      <h2>Logs</h2>
+      <pre class="log-box" ref="logBox" v-html="logsText || '(keine Logs)'"></pre>
+    </section>
+
+    <div class="tabs">
+      <button v-for="s in sessions" :key="s.id" class="tab" :class="{active: activeId === s.id}" @click="activeId = s.id">
+        {{ s.id }}<span class="tab-x" @click.stop="act('close', s.id)">×</span>
+      </button>
+    </div>
+    <section class="card">
+      <div v-if="!sessions.length" class="empty">Keine Downloads vorhanden. Lade eine .sfdl-Datei hoch.</div>
+      <div v-else class="session-panel">
+        <div class="session-bar">
+          <span class="badge" :class="{running: activeSession.running}">{{ activeSession.running ? 'läuft' : 'gestoppt' }}</span>
+          <button class="btn primary" v-if="!activeSession.running" @click="act('start')">Start</button>
+          <button class="btn danger" v-else @click="act('stop')">Stop</button>
+        </div>
+        <div class="progress-row">
+          <progress :value="activeSession.progress" max="100"></progress>
+          <span>{{ activeSession.progress }} %</span>
+        </div>
+        <div class="status-line">{{ activeSession.statusText }}</div>
+
+        <h3>Dateien</h3>
+        <table class="file-table">
+          <thead>
+            <tr><th><input type="checkbox" :checked="allChecked" :disabled="!checkboxesEditable" @change="toggleAll"></th><th>Name</th><th>Größe</th><th>Fortschritt</th><th>Status</th><th>Geschwindigkeit</th></tr>
+          </thead>
+          <tbody>
+            <tr v-for="f in activeFiles" :key="f.index">
+              <td><input type="checkbox" v-model="f.checked" :disabled="!checkboxesEditable" @change="onRowCheck(f)"></td>
+              <td class="mono" :title="f.ftpPath">{{ f.fileName }}</td>
+              <td>{{ f.sizeHuman }}</td>
+              <td><progress :value="f.progress" max="100"></progress> {{ f.progress }} %</td>
+              <td>{{ f.statusMsg }}</td>
+              <td>{{ f.speed }}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 v-if="proMode">Status</h3>
+        <table v-if="proMode" class="kv-table">
+          <tr v-for="(v, k) in activeStatus" :key="k"><td>{{ k }}</td><td>{{ v }}</td></tr>
+        </table>
+
+        <details>
+          <summary>Informationen</summary>
+          <table class="kv-table">
+            <tr v-for="row in activeData" :key="row.key"><td>{{ row.key }}</td><td>{{ row.value }}</td></tr>
+          </table>
+        </details>
+      </div>
+    </section>
+  </section>
+
+  <!-- ================= Seite: Einstellungen ================= -->
+  <section v-if="page === 'settings'">
+    <section class="card">
+      <h2>Einstellungen</h2>
+      <p class="hint">Alle App-Einstellungen direkt im Browser ändern und speichern.</p>
+      <div class="settings-actions">
+        <button class="btn" @click="loadSettings">Neu laden</button>
+        <button class="btn primary" :disabled="settingsSaving" @click="saveSettings">{{ settingsSaving ? 'Speichert…' : 'Speichern' }}</button>
+        <span v-if="settingsMsg" class="msg" :class="{err: settingsErr}">{{ settingsMsg }}</span>
+      </div>
+    </section>
+    <section v-for="g in settingsGroups" :key="g.name" class="card">
+      <h2>{{ g.name }}</h2>
+      <table class="settings-table">
+        <tbody>
+          <tr v-for="f in g.fields" :key="f.key">
+            <td>{{ f.label }}</td>
+            <td>
+              <input v-if="typeof settings[f.key] === 'boolean'" type="checkbox" v-model="settings[f.key]">
+              <input v-else-if="typeof settings[f.key] === 'number'" type="number" v-model.number="settings[f.key]">
+              <textarea v-else-if="Array.isArray(settings[f.key])" class="mono" rows="3" :value="settings[f.key].join('\n')" @change="settings[f.key] = $event.target.value.split('\n').filter(Boolean)"></textarea>
+              <textarea v-else-if="typeof settings[f.key] === 'object' && settings[f.key] !== null" class="mono" rows="4" :value="JSON.stringify(settings[f.key], null, 1)" @change="settings[f.key] = JSON.parse($event.target.value)"></textarea>
+              <input v-else type="text" v-model="settings[f.key]">
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </section>
+
+  <!-- ================= Seite: Datei-Browser ================= -->
+  <section v-if="page === 'files'">
+    <section class="card">
+      <h2>Datei-Browser</h2>
+      <p class="hint">Dateien und Ordner im Download-Verzeichnis verwalten.</p>
+      <div class="fb-bar">
+        <button class="btn" @click="fbUp" :disabled="!fbDir">↑ Hoch</button>
+        <button class="btn" @click="fbLoad">Aktualisieren</button>
+        <input class="fb-newdir" type="text" placeholder="Neuer Ordner…" v-model="fbNewDir" @keyup.enter="fbMkdir">
+        <button class="btn" @click="fbMkdir" :disabled="!fbNewDir">Ordner anlegen</button>
+      </div>
+      <div class="fb-path mono">{{ fbDir || '(root)' }}</div>
+      <table class="fb-table">
+        <thead>
+          <tr><th>Name</th><th>Typ</th><th>Größe</th><th>Geändert</th><th>Aktionen</th></tr>
+        </thead>
+        <tbody>
+          <tr v-for="e in fbEntries" :key="e.name">
+            <td class="mono">
+              <a v-if="e.isDir" href="#" @click.prevent="fbOpen(e)">{{ e.name }}/</a>
+              <span v-else>{{ e.name }}</span>
+            </td>
+            <td>{{ e.isDir ? 'Ordner' : 'Datei' }}</td>
+            <td>{{ e.isDir ? '–' : fbSize(e.size) }}</td>
+            <td>{{ e.modified }}</td>
+            <td class="fb-acts">
+              <button class="btn" @click="fbInfo(e)">Info</button>
+              <button class="btn" @click="fbRename(e)">Umbenennen</button>
+              <button class="btn danger" @click="fbDelete(e)">Löschen</button>
+              <button class="btn" @click="fbMove(e)">Verschieben</button>
+            </td>
+          </tr>
+          <tr v-if="!fbEntries.length"><td colspan="5" class="empty">Keine Einträge.</td></tr>
+        </tbody>
+      </table>
+      <div v-if="fbMsg" class="msg" :class="{err: fbErr}">{{ fbMsg }}</div>
+    </section>
+  </section>
+</div>
+<script src="/vendor/vue.global.prod.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
