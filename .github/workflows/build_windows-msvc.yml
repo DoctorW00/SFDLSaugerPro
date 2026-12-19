@@ -17,6 +17,13 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
+      - name: Ensure CRLF in batch scripts
+        shell: pwsh
+        run: |
+          Get-ChildItem scripts\*.bat | ForEach-Object {
+            (Get-Content $_.FullName -Raw) -replace "`r?`n", "`r`n" | Set-Content $_.FullName -NoNewline
+          }
+      
       - name: Extract Version from CMakeLists.txt
         shell: pwsh
         run: |
@@ -36,6 +43,7 @@ jobs:
         uses: msys2/setup-msys2@v2
         with:
           msystem: MINGW64
+          path-type: inherit
           update: false
           install: >-
             mingw-w64-x86_64-nasm
