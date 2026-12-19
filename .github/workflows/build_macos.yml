@@ -2,8 +2,6 @@ name: Build macOS ARM64 C++ Qt6
 
 on:
   workflow_dispatch:
-  push:
-    branches: [ qt6 ]
 
 jobs:
   build-macos:
