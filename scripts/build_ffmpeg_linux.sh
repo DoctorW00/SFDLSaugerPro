@@ -27,7 +27,10 @@ fi
 # 3. x265 (HEVC)
 if [ ! -f "$PREFIX/lib/libx265.a" ]; then
     git clone --depth 1 https://github.com/videolan/x265.git "$WORK_ROOT/x265"
-    cmake -S "$WORK_ROOT/x265/source" -B "$WORK_ROOT/x265-b" -DENABLE_SHARED=OFF -DENABLE_CLI=OFF -DENABLE_ASSEMBLY=OFF -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_PREFIX="$PREFIX"
+    cmake -S "$WORK_ROOT/x265/source" -B "$WORK_ROOT/x265-b" \
+        -DENABLE_SHARED=OFF -DENABLE_CLI=OFF -DENABLE_ASSEMBLY=OFF -DENABLE_LIBNUMA=OFF \
+        -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+        -DLIB_INSTALL_DIR=lib -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_PREFIX="$PREFIX"
     cmake --build "$WORK_ROOT/x265-b" -j"$NCPU" && cmake --install "$WORK_ROOT/x265-b"
 fi
 
@@ -53,6 +56,6 @@ if [ ! -f "$PREFIX/lib/libavformat.a" ]; then
         --enable-libx264 --enable-libx265 --enable-libsvtav1 --enable-libvvenc \
         --extra-cflags="-I$PREFIX/include -fPIC" \
         --extra-ldflags="-L$PREFIX/lib -L$PREFIX/lib64 -L$PREFIX/lib/aarch64-linux-gnu" \
-        --extra-libs="-lpthread -lm -lstdc++"
+        --extra-libs="-lpthread -lm -ldl -lstdc++"
     make -j"$NCPU" && make install
 fi
