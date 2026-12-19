@@ -36,7 +36,7 @@ fi
 
 # 4. x264 (AVC)
 if [ ! -f "$PREFIX/lib/libx264.a" ]; then
-    git clone --depth 1 https://code.videolan.org/videolan/x264.git "$WORK_ROOT/x264"
+    git clone --depth 1 --branch 4.1 https://code.videolan.org/videolan/x264.git "$WORK_ROOT/x264"
     mkdir -p "$WORK_ROOT/x264-b" && cd "$WORK_ROOT/x264-b"
     "$WORK_ROOT/x264/configure" --prefix="$PREFIX" --enable-static --enable-pic --disable-cli
     make -j"$NCPU" && make install
@@ -56,6 +56,7 @@ if [ ! -f "$PREFIX/lib/libavformat.a" ]; then
         --enable-libx264 --enable-libx265 --enable-libsvtav1 --enable-libvvenc \
         --extra-cflags="-I$PREFIX/include -fPIC" \
         --extra-ldflags="-L$PREFIX/lib -L$PREFIX/lib64 -L$PREFIX/lib/aarch64-linux-gnu" \
-        --extra-libs="-lpthread -lm -ldl -lstdc++"
+        --extra-libs="-lpthread -lm -ldl -lstdc++" || { tail -n 50 ffbuild/config.log; exit 1; }
     make -j"$NCPU" && make install
 fi
+
