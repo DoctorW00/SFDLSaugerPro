@@ -1,0 +1,9 @@
+<RCC>
+    <qresource prefix="/">
+        <file>main.qml</file>
+        <file>pages/DownloadsPage.qml</file>
+        <file>pages/AboutPage.qml</file>
+        <file>pages/SettingsPage.qml</file>
+        <file>gfx/icon.png</file>
+    </qresource>
+</RCC>
