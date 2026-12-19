@@ -100,7 +100,7 @@ endif()
 if(ANDROID)
     set_target_properties(SFDLSaugerProMobile PROPERTIES
         QT_ANDROID_PACKAGE_SOURCE_DIR  "${CMAKE_CURRENT_SOURCE_DIR}/android"
-        QT_ANDROID_PACKAGE_NAME         "de.grafsauger.sfdlsaugerpro"
+        QT_ANDROID_PACKAGE_NAME         "org.grafsauger.sfdlsaugerpro"
         QT_ANDROID_APP_NAME             "SFDLSauger Pro"
         QT_ANDROID_VERSION_NAME         "${PROJECT_VERSION}"
         QT_ANDROID_VERSION_CODE         170
