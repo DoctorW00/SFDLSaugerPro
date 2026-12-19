@@ -67,11 +67,21 @@ jobs:
           cmake --build build-android --parallel
           cmake --build build-android --target apk
 
-      - name: Rename APK
+      - name: Sign APK
         run: |
           APK_DIR=build-android/android-build/build/outputs/apk/release
-          mv "$APK_DIR"/*.apk "$APK_DIR/SFDLSaugerProMobile-Android-arm64.apk"
+          BT=$(ls -d "$ANDROID_SDK_ROOT"/build-tools/* | sort -V | tail -n1)
 
+          keytool -genkeypair -keystore release.keystore \
+            -storepass android -keypass android -alias sfdl \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=SFDLSauger Pro"
+
+          "$BT/zipalign" -p -f 4 "$APK_DIR/android-build-release-unsigned.apk" aligned.apk
+          "$BT/apksigner" sign --ks release.keystore \
+            --ks-pass pass:android --key-pass pass:android \
+            --out "$APK_DIR/SFDLSaugerProMobile-Android-arm64.apk" aligned.apk
+          
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
