@@ -65,8 +65,11 @@ jobs:
 
       - name: Build AppImage
         env:
-          QT_ROOT: ${{ env.Qt6_DIR }}
+          QT_ROOT: ${{ env.QT_ROOT_DIR }}
+          QMAKE: ${{ env.QT_ROOT_DIR }}/bin/qmake
         run: |
+          echo "QT_ROOT=$QT_ROOT"
+          ls -l "$QMAKE"
           sed -i 's/\r$//' scripts/build_linux_appimage.sh
           chmod +x scripts/build_linux_appimage.sh
           ./scripts/build_linux_appimage.sh
