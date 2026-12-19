@@ -31,6 +31,7 @@ jobs:
             libgl1-mesa-dev libegl1-mesa-dev libvulkan-dev \
             libxkbcommon-dev libxkbcommon-x11-dev libxcb-cursor0 \
             libpulse-dev libasound2-dev \
+            libva-dev libva-drm2 libva-x11-2 \
             gstreamer1.0-plugins-base gstreamer1.0-plugins-good
 
       - name: Cache Static FFmpeg 9.0.1 (${{ matrix.label }})
