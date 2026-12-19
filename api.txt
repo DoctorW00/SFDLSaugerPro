@@ -1,0 +1,144 @@
+SFDLSauger Pro Web-API Referenz
+==============================
+
+Basis-URL: http://<host>:<port>/ (Standard: 0.0.0.0:8080)
+
+Alle Antworten sind JSON (Content-Type: application/json), außer explizit angegeben.
+
+
+1. POST /xml-api — SFDL-Datei hochladen/verarbeiten
+----------------------------------------------------
+Methode: POST
+Body:    rohe SFDL-Datei (Content-Type: text/plain oder multipart/form-data)
+Header:  X-File-Name: <dateiname.sfdl> (optional, Standard: unnamed.sfdl)
+
+Verwendung:
+  curl -X POST http://localhost:8080/xml-api \
+       -H "X-File-Name: meine-datei.sfdl" \
+       --data-binary @meine-datei.sfdl
+
+Antwort: 200 "Datei erfolgreich verarbeitet" (text/plain)
+Fehler:  415 — nur .sfdl erlaubt
+         400 — leer oder beschädigt
+
+
+2. GET /api/config — Konfiguration abfragen
+---------------------------------------------
+Methode: GET
+Antwort: {"devMode": <bool>}
+
+
+3. GET /api/sessions — alle Downloads auflisten
+-----------------------------------------------
+Methode: GET
+Antwort: Array von Objekten:
+  [{ "id": "<tab-id>", "running": <bool>, "fileCount": <int>,
+     "downloadedBytes": <float>, "totalBytes": <float>,
+     "progress": <int>, "statusText": "<string>" }, ...]
+
+
+4. GET /api/sessions/<id>/files — Dateiliste eines Downloads
+--------------------------------------------------------------
+Methode: GET
+Antwort: Array von Objekten:
+  [{ "index": <int>, "ftpPath": "<string>", "fileName": "<string>",
+     "sizeBytes": <float>, "sizeHuman": "<string>", "checked": <bool>,
+     "progress": <int>, "statusMsg": "<string>", "statusId": <int>,
+     "speed": "<string>", "bytesRead": <float>, "crc32": "<string>",
+     "sfv": "<string>" }, ...]
+
+
+5. GET /api/sessions/<id>/status — Status eines Downloads
+------------------------------------------------------------
+Methode: GET
+Antwort: Objekt:
+  { "id": "<string>", "downloadName": "<string>", "host": "<string>",
+    "port": "<string>", "user": "<string>", "pass": "<string>",
+    "totalBytesRaw": <float>, "totalBytesHuman": "<string>",
+    "loadedBytesRaw": <float>, "loadedBytesHuman": "<string>",
+    "statusMsg": "<string>", "statusId": <int>, "timeStart": "<string>",
+    "timeLast": "<string>", "speed": "<string>", "timeTotal": "<string>",
+    "timeStop": "<string>", "resume": "<string>", "sfdlFullPath": "<string>" }
+
+
+6. GET /api/sessions/<id>/data — Key-Value-Daten eines Downloads
+---------------------------------------------------------------
+Methode: GET
+Antwort: Array von [{ "key": "<string>", "value": "<string>" }, ...]
+
+
+7. POST /api/sessions/<id>/start — Download starten
+--------------------------------------------------
+Methode: POST
+Body:    leer
+Antwort: {"ok": true}
+
+
+8. POST /api/sessions/<id>/stop — Download stoppen
+-------------------------------------------------
+Methode: POST
+Body:    leer
+Antwort: {"ok": true}
+
+
+9. POST /api/sessions/<id>/checkboxes — Dateiauswahl ändern
+------------------------------------------------------------
+Methode: POST
+Body:    JSON
+Antwort: {"ok": true}
+
+Variante A — alle an/aus:
+  {"all": true}  oder  {"all": false}
+
+Variante B — einzelne Zeilen:
+  {"rows": {"0": true, "1": false, "2": true}}
+
+
+10. POST /api/sessions/<id>/close — Download-Tab schließen
+--------------------------------------------------------
+Methode: POST
+Body:    leer
+Antwort: {"ok": true}
+
+
+11. GET /api/logs — Webserver-Log
+---------------------------------
+Methode: GET
+Antwort: Array von Strings (letzte 100 Einträge)
+
+
+12. GET /login — Login-Seite (nur wenn Passwort gesetzt)
+----------------------------------------------------------
+Methode: GET
+Antwort: HTML-Formular mit Passwort-Feld
+
+
+13. POST /api/login — Anmelden
+------------------------------
+Methode: POST
+Body:    password=<wert> (application/x-www-form-urlencoded)
+Antwort: 302 Redirect auf / (bei richtigem Passwort)
+         401 "Falsches Passwort." (bei falschem Passwort)
+
+
+14. GET/POST /api/settings — App-Einstellungen als JSON
+----------------------------------------------------------
+Methode: GET
+Antwort: JSON-Objekt mit allen AppConfig-Feldern (devMode, maxDownloads,
+        downloadPath, webserverPassword, customCommands, ...)
+Methode: POST
+Body:    JSON-Objekt (Teilmenge der Felder); nur enthaltene Felder werden
+        in %APPDATA%/SFDLSaugerPro/config.ini geschrieben.
+Antwort: {"ok": true}
+
+
+15. /api/files/<aktion> — Datei-Browser (Download-Verzeichnis)
+--------------------------------------------------------------
+GET  /api/files/list?path=<rel. Pfad>   -> Array [{name,isDir,size,modified}]
+GET  /api/files/info?path=<rel. Pfad>   -> {name,isDir,size,modified,path}
+POST /api/files/rename  {from,to}        -> {"error":""} oder {"error":"..."}
+POST /api/files/delete  {path,recursive} -> {"error":""} oder {"error":"..."}
+POST /api/files/mkdir   {path}            -> {"error":""} oder {"error":"..."}
+POST /api/files/move    {from,to}          -> {"error":""} oder {"error":"..."}
+Alle Pfade sind relativ zum konfigurierten Download-Verzeichnis;
+Traversal nach außen wird abgelehnt.
