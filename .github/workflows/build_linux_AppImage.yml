@@ -41,6 +41,7 @@ jobs:
       - name: Build Static FFmpeg 9.0.1 (only on cache miss)
         if: steps.cache-ffmpeg.outputs.cache-hit != 'true'
         run: |
+          sed -i 's/\r$//' scripts/build_ffmpeg_linux.sh
           chmod +x scripts/build_ffmpeg_linux.sh
           ./scripts/build_ffmpeg_linux.sh
 
@@ -58,6 +59,7 @@ jobs:
         env:
           QT_ROOT: ${{ env.Qt6_DIR }}
         run: |
+          sed -i 's/\r$//' scripts/build_linux_appimage.sh
           chmod +x scripts/build_linux_appimage.sh
           ./scripts/build_linux_appimage.sh
 
