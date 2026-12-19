@@ -1,0 +1,42 @@
+name: Build macOS ARM64 C++ Qt6
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-macos:
+    runs-on: macos-15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Qt6 & Build Tools via Homebrew
+        run: |
+          brew update
+          brew install cmake ninja pkg-config nasm yasm qt
+
+      - name: Cache Static FFmpeg 9.0.1 (arm64)
+        id: cache-ffmpeg
+        uses: actions/cache@v4
+        with:
+          path: ffmpeg-9.0.1-macos-arm64
+          key: macos-arm64-ffmpeg-9.0.1-v1
+
+      - name: Build Static FFmpeg 9.0.1 (only on cache miss)
+        if: steps.cache-ffmpeg.outputs.cache-hit != 'true'
+        run: |
+          chmod +x scripts/build_ffmpeg_macos.sh
+          ./scripts/build_ffmpeg_macos.sh
+
+      - name: Build & Package SFDLSaugerPro.app
+        run: |
+          chmod +x scripts/build_macos.sh
+          ./scripts/build_macos.sh
+
+      - name: Upload macOS ARM64 DMG
+        uses: actions/upload-artifact@v4
+        with:
+          name: SFDLSaugerPro-macOS-arm64
+          path: SFDLSaugerPro-*-macOS-arm64.dmg

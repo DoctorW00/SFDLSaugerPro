@@ -1,0 +1,98 @@
+name: Build Windows x64 Static C++ Qt6
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+env:
+  QT_VERSION: '6.12.0'
+  FFMPEG_INSTALL: 'C:\Qt\ffmpeg-9.0.1-static-msvc'
+  QT_PREFIX: 'C:\Qt\qt6-6.12.0-static-ffmpeg'
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    timeout-minutes: 180
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Extract Version from CMakeLists.txt
+        shell: pwsh
+        run: |
+          $content = Get-Content CMakeLists.txt -Raw
+          if ($content -match 'project\(SFDLSaugerPro VERSION ([0-9.]+)') {
+            echo "APP_VERSION=$($Matches[1])" >> $env:GITHUB_ENV
+          } else {
+            echo "APP_VERSION=1.7.0" >> $env:GITHUB_ENV
+          }
+
+      - name: Setup MSVC x64 Environment
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Setup MSYS2 Tools (NASM, NVENC-Headers & pkg-config)
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: false
+          install: >-
+            mingw-w64-x86_64-nasm
+            mingw-w64-x86_64-yasm
+            mingw-w64-x86_64-pkg-config
+            mingw-w64-x86_64-ffnvcodec-headers
+            make
+            diffutils
+            perl
+            gawk
+            sed
+            grep
+
+      - name: Cache Static FFmpeg 9.0.1
+        id: cache-ffmpeg
+        uses: actions/cache@v4
+        with:
+          path: C:\Qt\ffmpeg-9.0.1-static-msvc
+          key: win-x64-ffmpeg-9.0.1-static-mt-v1
+
+      - name: Build Static FFmpeg 9.0.1 (only on cache miss)
+        if: steps.cache-ffmpeg.outputs.cache-hit != 'true'
+        shell: cmd
+        run: call scripts\build_ffmpeg_windows.bat
+
+      - name: Cache Static Qt 6.12.0
+        id: cache-qt
+        uses: actions/cache@v4
+        with:
+          path: C:\Qt\qt6-6.12.0-static-ffmpeg
+          key: win-x64-qt-6.12.0-static-ffmpeg-9.0.1-v1
+
+      - name: Build Static Qt 6.12.0 (only on cache miss)
+        if: steps.cache-qt.outputs.cache-hit != 'true'
+        shell: cmd
+        run: call scripts\build_qt6_windows.bat
+
+      - name: Build SFDLSaugerPro (Static Single-File EXE)
+        shell: cmd
+        run: |
+          set "QT_ROOT=%QT_PREFIX%"
+          set "FFMPEG_ROOT=%FFMPEG_INSTALL%"
+          set "BUILD_STATIC_APP=ON"
+          call scripts\build_windows.bat
+
+      - name: Rename & Verify Static EXE
+        shell: pwsh
+        run: |
+          $exe = "build-win\SFDLSaugerPro.exe"
+          $sizeMB = [math]::Round((Get-Item $exe).Length / 1MB, 2)
+          Write-Host "Fertige EXE-Groesse: $sizeMB MB"
+          Copy-Item $exe "SFDLSaugerPro-v$env:APP_VERSION-Windows-x64.exe"
+
+      - name: Upload Windows Single-File EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: SFDLSaugerPro-v${{ env.APP_VERSION }}-Windows-x64
+          path: SFDLSaugerPro-v*-Windows-x64.exe
