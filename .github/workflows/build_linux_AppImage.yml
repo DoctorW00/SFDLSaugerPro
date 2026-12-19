@@ -10,9 +10,11 @@ jobs:
       matrix:
         include:
           - runner: ubuntu-24.04
+            qt_host: linux
             qt_arch: linux_gcc_64
             label: x64
           - runner: ubuntu-24.04-arm
+            qt_host: linux_arm64
             qt_arch: linux_gcc_arm64
             label: arm64
     runs-on: ${{ matrix.runner }}
@@ -54,11 +56,10 @@ jobs:
         uses: jurplel/install-qt-action@v4
         with:
           version: '6.12.*'
-          host: 'linux'
+          host: ${{ matrix.qt_host }}
           target: 'desktop'
           arch: ${{ matrix.qt_arch }}
           modules: 'qtmultimedia qt5compat'
-          aqtversion: '==3.*'
           cache: 'true'
 
       - name: Build AppImage
