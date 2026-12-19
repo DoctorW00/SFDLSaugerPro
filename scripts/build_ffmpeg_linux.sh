@@ -26,7 +26,7 @@ fi
 
 # 3. x265 (HEVC)
 if [ ! -f "$PREFIX/lib/libx265.a" ]; then
-    git clone --depth 1 https://github.com/videolan/x265.git "$WORK_ROOT/x265"
+    git clone --depth 1 --branch 4.1 https://github.com/videolan/x265.git "$WORK_ROOT/x265"
     cmake -S "$WORK_ROOT/x265/source" -B "$WORK_ROOT/x265-b" \
         -DENABLE_SHARED=OFF -DENABLE_CLI=OFF -DENABLE_ASSEMBLY=OFF -DENABLE_LIBNUMA=OFF \
         -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
@@ -36,7 +36,7 @@ fi
 
 # 4. x264 (AVC)
 if [ ! -f "$PREFIX/lib/libx264.a" ]; then
-    git clone --depth 1 --branch 4.1 https://code.videolan.org/videolan/x264.git "$WORK_ROOT/x264"
+    git clone --depth 1 https://code.videolan.org/videolan/x264.git "$WORK_ROOT/x264"
     mkdir -p "$WORK_ROOT/x264-b" && cd "$WORK_ROOT/x264-b"
     "$WORK_ROOT/x264/configure" --prefix="$PREFIX" --enable-static --enable-pic --disable-cli
     make -j"$NCPU" && make install
