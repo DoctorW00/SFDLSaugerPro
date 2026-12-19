@@ -71,39 +71,19 @@ void UnrarManager::stopAll(const QString &tabId)
 
 void UnrarManager::processNextJob()
 {
-    // Find next job that doesn't have a running thread for its tab
-    while (!m_queue.isEmpty()) {
-        UnrarJob job = m_queue.first();
-
-        // Check if there's already a running thread for this tab
-        bool hasRunningForTab = false;
-        for (const QPointer<QThread> &thread : m_activeThreads) {
-            if (thread && thread->property("tabId").toString() == job.id) {
-                hasRunningForTab = true;
-                break;
-            }
+    int index = -1;
+    for (int i = 0; i < m_queue.size(); ++i) {
+        if (!hasRunningThreadsForTab(m_queue.at(i).id)) {
+            index = i;
+            break;
         }
-
-        if (hasRunningForTab) {
-            // Skip this tab for now, try next job in queue
-            QQueue<UnrarJob> remaining;
-            while (!m_queue.isEmpty()) {
-                UnrarJob j = m_queue.dequeue();
-                remaining.enqueue(j);
-            }
-            m_queue = remaining;
-            continue;
-        }
-
-        // No running thread for this tab, start the job
-        break;
     }
 
-    if (m_queue.isEmpty()) {
+    if (index < 0) {
         return;
     }
 
-    UnrarJob job = m_queue.dequeue();
+    UnrarJob job = m_queue.takeAt(index);
     m_runningUnrar++;
 
     QThread *thread = new QThread(this);
@@ -125,10 +105,11 @@ void UnrarManager::processNextJob()
 
         connect(thread, &QThread::started, worker, &UnrarExtractor::startUnRAR);
         connect(worker, &UnrarExtractor::finished, thread, &QThread::quit);
+        connect(worker, &UnrarExtractor::error, thread, &QThread::quit);
         connect(worker, &UnrarExtractor::finished, worker, &QObject::deleteLater);
+        connect(worker, &UnrarExtractor::error, worker, &QObject::deleteLater);
         connect(worker, &UnrarExtractor::error, this, [this, job](const QString &message) {
             Q_UNUSED(message);
-            // Error handling will be done by SFDLSauger via signal
             emit unrarFinished(job.id);
         }, Qt::QueuedConnection);
 
