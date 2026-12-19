@@ -1,5 +1,7 @@
 #include "commandworker.h"
+#ifndef Q_OS_IOS
 #include <QProcess>
+#endif
 
 #if defined(Q_OS_WIN)
 #define SHELL_PROG "cmd.exe"
@@ -31,6 +33,8 @@ void CommandWorker::startExecution()
 
 void CommandWorker::executeNext()
 {
+#ifndef Q_OS_IOS
+    
     if(m_currentIndex >= m_commands.size())
     {
         emit allCommandsFinished(m_atLeastOneExecuted);
@@ -77,6 +81,8 @@ void CommandWorker::executeNext()
             });
 
     process->start(SHELL_PROG, QStringList() << SHELL_ARG << finalCommandLine);
+
+#endif
 }
 
 QString CommandWorker::prepareCommand(const QString& rawCommand) const
