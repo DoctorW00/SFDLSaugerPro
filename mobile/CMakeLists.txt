@@ -90,4 +90,10 @@ if(WIN32)
     target_link_libraries(SFDLSaugerProMobile PRIVATE ws2_32 user32 shell32 advapi32 ole32 oleaut32 uuid)
 endif()
 
+if(ANDROID)
+    set_target_properties(SFDLSaugerProMobile PROPERTIES
+        QT_ANDROID_PACKAGE_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/android"
+    )
+endif()
+
 qt_finalize_executable(SFDLSaugerProMobile)
