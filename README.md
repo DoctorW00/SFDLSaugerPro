@@ -1,4 +1,4 @@
 # SFDLSaugerPro
-SFDL Download Tool Qt5, C++
+SFDL Download Tool Qt6, C++
 
 ![alt text](https://i.imgur.com/BMKwPTU.png)
