@@ -212,33 +212,62 @@ target_compile_definitions(SFDLSaugerPro PRIVATE
 
 set_source_files_properties(libcommuni/src/core/ircfilter.cpp PROPERTIES SKIP_AUTOMOC ON)
 
-set(FFMPEG_COMPONENTS avformat avcodec avdevice avfilter swscale swresample avutil)
+set(FFMPEG_COMPONENTS avdevice avfilter avformat avcodec swscale swresample avutil)
 
 if(FFMPEG_ROOT OR DEFINED ENV{FFMPEG_ROOT})
-    find_path(FFMPEG_INCLUDE_DIR libavformat/avformat.h
-        HINTS "${FFMPEG_ROOT}/include" ENV FFMPEG_ROOT
-        PATH_SUFFIXES include NO_DEFAULT_PATH REQUIRED
-    )
-    target_include_directories(SFDLSaugerPro PRIVATE "${FFMPEG_INCLUDE_DIR}")
+    if(NOT FFMPEG_ROOT)
+        set(FFMPEG_ROOT "$ENV{FFMPEG_ROOT}")
+    endif()
 
-    set(FFMPEG_LIBS "")
-    foreach(COMP ${FFMPEG_COMPONENTS})
-        find_library(FFMPEG_${COMP}_LIB NAMES ${COMP}
-            HINTS "${FFMPEG_ROOT}/lib" ENV FFMPEG_ROOT
-            PATH_SUFFIXES lib NO_DEFAULT_PATH REQUIRED
-        )
-        list(APPEND FFMPEG_LIBS "${FFMPEG_${COMP}_LIB}")
-    endforeach()
+    if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+        find_package(PkgConfig REQUIRED)
+        set(ENV{PKG_CONFIG_PATH}
+            "${FFMPEG_ROOT}/lib/pkgconfig:${FFMPEG_ROOT}/lib64/pkgconfig:$ENV{PKG_CONFIG_PATH}")
 
-    foreach(EXT_CODEC libx264 x264 x265 SvtAv1Enc vvenc)
-        find_library(FFMPEG_${EXT_CODEC}_LIB NAMES ${EXT_CODEC}
-            HINTS "${FFMPEG_ROOT}/lib" ENV FFMPEG_ROOT
-            PATH_SUFFIXES lib NO_DEFAULT_PATH
-        )
-        if(FFMPEG_${EXT_CODEC}_LIB)
-            list(APPEND FFMPEG_LIBS "${FFMPEG_${EXT_CODEC}_LIB}")
+        set(_ff_mods libavdevice libavfilter libavformat libavcodec
+                     libswscale libswresample libavutil)
+
+        execute_process(
+            COMMAND ${PKG_CONFIG_EXECUTABLE} --static --cflags-only-I ${_ff_mods}
+            OUTPUT_VARIABLE _ff_cflags OUTPUT_STRIP_TRAILING_WHITESPACE
+            RESULT_VARIABLE _ff_rc1)
+        execute_process(
+            COMMAND ${PKG_CONFIG_EXECUTABLE} --static --libs ${_ff_mods}
+            OUTPUT_VARIABLE _ff_libs OUTPUT_STRIP_TRAILING_WHITESPACE
+            RESULT_VARIABLE _ff_rc2)
+        if(_ff_rc1 OR _ff_rc2)
+            message(FATAL_ERROR
+                "pkg-config findet FFmpeg nicht in ${FFMPEG_ROOT}/lib/pkgconfig")
         endif()
-    endforeach()
+
+        string(REPLACE "-I" "" _ff_inc "${_ff_cflags}")
+        separate_arguments(_ff_inc)
+        separate_arguments(_ff_libs)
+        target_include_directories(SFDLSaugerPro PRIVATE ${_ff_inc})
+        set(FFMPEG_LIBS -Wl,--start-group ${_ff_libs} -Wl,--end-group)
+        message(STATUS "FFmpeg libs: ${FFMPEG_LIBS}")
+    else()
+        # --- bisheriger Code für Windows/macOS unverändert ---
+        find_path(FFMPEG_INCLUDE_DIR libavformat/avformat.h
+            HINTS "${FFMPEG_ROOT}/include" ENV FFMPEG_ROOT
+            PATH_SUFFIXES include NO_DEFAULT_PATH REQUIRED)
+        target_include_directories(SFDLSaugerPro PRIVATE "${FFMPEG_INCLUDE_DIR}")
+        set(FFMPEG_LIBS "")
+        foreach(COMP ${FFMPEG_COMPONENTS})
+            find_library(FFMPEG_${COMP}_LIB NAMES ${COMP}
+                HINTS "${FFMPEG_ROOT}/lib" ENV FFMPEG_ROOT
+                PATH_SUFFIXES lib NO_DEFAULT_PATH REQUIRED)
+            list(APPEND FFMPEG_LIBS "${FFMPEG_${COMP}_LIB}")
+        endforeach()
+        foreach(EXT_CODEC libx264 x264 x265 SvtAv1Enc vvenc)
+            find_library(FFMPEG_${EXT_CODEC}_LIB NAMES ${EXT_CODEC}
+                HINTS "${FFMPEG_ROOT}/lib" ENV FFMPEG_ROOT
+                PATH_SUFFIXES lib NO_DEFAULT_PATH)
+            if(FFMPEG_${EXT_CODEC}_LIB)
+                list(APPEND FFMPEG_LIBS "${FFMPEG_${EXT_CODEC}_LIB}")
+            endif()
+        endforeach()
+    endif()
 else()
     find_package(PkgConfig REQUIRED)
     pkg_check_modules(FFMPEG REQUIRED IMPORTED_TARGET
