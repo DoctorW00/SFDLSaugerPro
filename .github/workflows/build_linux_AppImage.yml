@@ -32,8 +32,15 @@ jobs:
             libxkbcommon-dev libxkbcommon-x11-dev libxcb-cursor0 \
             libpulse-dev libasound2-dev \
             libva-dev libva-drm2 libva-x11-2 \
-            gstreamer1.0-plugins-base gstreamer1.0-plugins-good
+            libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev \
+            libgstreamer-plugins-bad1.0-dev \
+            gstreamer1.0-plugins-base gstreamer1.0-plugins-good \
 
+      - name: Check GStreamer deps
+        run: |
+          ldd "$QT_ROOT_DIR/plugins/multimedia/libgstreamermediaplugin.so" | grep "not found" || echo "alles gefunden"
+          ls /usr/lib/aarch64-linux-gnu | grep -i gstplay || true
+      
       - name: Cache Static FFmpeg 9.0.1 (${{ matrix.label }})
         id: cache-ffmpeg
         uses: actions/cache@v4
