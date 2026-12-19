@@ -67,11 +67,16 @@ jobs:
           cmake --build build-android --parallel
           cmake --build build-android --target apk
 
+      - name: Rename APK
+        run: |
+          APK_DIR=build-android/android-build/build/outputs/apk/release
+          mv "$APK_DIR"/*.apk "$APK_DIR/SFDLSaugerProMobile-Android-arm64.apk"
+
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
           name: SFDLSaugerProMobile-Android-arm64
-          path: build-android/android-build/build/outputs/apk/release/*.apk
+          path: build-android/android-build/build/outputs/apk/release/SFDLSaugerProMobile-Android-arm64.apk
 
   # ==========================================
   # 2. iOS BUILD (arm64 Unsignierte IPA)
