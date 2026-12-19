@@ -41,7 +41,14 @@ endforeach()
 
 add_library(unrar_lib STATIC ${VALID_UNRAR_SOURCES})
 target_include_directories(unrar_lib PUBLIC "${ROOT}/unrar" "${ROOT}/unrardll")
-target_compile_definitions(unrar_lib PUBLIC RARDLL SILENT _WIN_ALL WINVER=0x0601 _UNICODE UNICODE)
+target_compile_definitions(unrar_lib PUBLIC RARDLL SILENT)
+
+if(WIN32)
+    target_compile_definitions(unrar_lib PUBLIC _WIN_ALL WINVER=0x0601 _UNICODE UNICODE)
+else()
+    target_compile_definitions(unrar_lib PUBLIC _UNIX)
+endif()
+
 set_target_properties(unrar_lib PROPERTIES CXX_STANDARD 14 AUTOMOC OFF AUTOUIC OFF AUTORCC OFF)
 if(MSVC)
     target_compile_options(unrar_lib PRIVATE /W0 /MT)
