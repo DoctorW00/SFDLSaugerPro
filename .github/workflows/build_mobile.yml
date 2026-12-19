@@ -83,14 +83,27 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Install Qt6 for iOS
+      - name: List available Qt versions for iOS
+        run: |
+          python -m aqt list-qt mac ios
+
+#      - name: Install Qt6 for iOS
+#        uses: jurplel/install-qt-action@v4
+#        with:
+#          version: ${{ env.QT_VERSION }}
+#          host: 'mac'
+#          target: 'ios'
+#          modules: 'qt5compat'
+#          cache: 'true'
+
+      - name: Install Qt (iOS)
         uses: jurplel/install-qt-action@v4
         with:
-          version: ${{ env.QT_VERSION }}
-          host: 'mac'
-          target: 'ios'
+          version: '6.8.3'
+          target: ios
+          host: mac
           modules: 'qt5compat'
-          cache: 'true'
+          cache: true
 
       - name: Configure & Build iOS App
         run: |
