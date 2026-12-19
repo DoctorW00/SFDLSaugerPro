@@ -32,6 +32,11 @@ if [ ! -f "$PREFIX/lib/libx265.a" ]; then
         -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
         -DLIB_INSTALL_DIR=lib -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_PREFIX="$PREFIX"
     cmake --build "$WORK_ROOT/x265-b" -j"$NCPU" && cmake --install "$WORK_ROOT/x265-b"
+    mkdir -p "$PREFIX/lib/pkgconfig"
+    if [ ! -f "$PREFIX/lib/pkgconfig/x265.pc" ]; then
+        printf "prefix=%s\nlibdir=\${prefix}/lib\nincludedir=\${prefix}/include\nName: x265\nDescription: HEVC\nVersion: 4.1\nLibs: -L\${libdir} -lx265\nLibs.private: -lstdc++ -lm -lpthread -ldl\nCflags: -I\${includedir}\n" "$PREFIX" > "$PREFIX/lib/pkgconfig/x265.pc"
+    fi
+
 fi
 
 # 4. x264 (AVC)
