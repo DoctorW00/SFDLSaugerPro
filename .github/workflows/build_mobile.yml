@@ -83,10 +83,6 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: List available Qt versions for iOS
-        run: |
-          python -m aqt list-qt mac ios
-
 #      - name: Install Qt6 for iOS
 #        uses: jurplel/install-qt-action@v4
 #        with:
