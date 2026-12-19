@@ -1,0 +1,45 @@
+#ifndef SFDL_H
+#define SFDL_H
+
+#include <QtXml/QtXml>
+#include <QByteArray>
+#include <QObject>
+// #include <QHostAddress>
+
+#ifdef QT_DEBUG
+    #include <QDebug>
+#endif
+
+class sfdl : public QObject
+{
+    Q_OBJECT
+
+public:
+    explicit sfdl(QObject *parent = nullptr);
+    QString _SFDLFile;
+    QStringList _passwordList;
+
+public slots:
+    void readSFDL();
+    void setSFDL(QString file, QStringList passwordList);
+
+private slots:
+    QByteArray loadSFDL(QString file);
+    QString ListElements(QDomElement root, QString tagname);
+    QString decryptString(QString password, QString encodedString);
+    bool validateIPv4(QString ip);
+    QString sanitizeString(const QString& input);
+
+private:
+    QTimer *timer;
+    QEventLoop *loop;
+
+signals:
+    void sendSFDLData(QStringList data, QStringList files);
+    void sendWarning(QString label, QString text);
+    void sendLogText(QString text);
+    void finished();
+
+};
+
+#endif // SFDL_H
