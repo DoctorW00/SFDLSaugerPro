@@ -1,5 +1,7 @@
 #include "ftpclientlauncher.h"
+#ifndef Q_OS_IOS
 #include <QProcess>
+#endif
 #include <QStringList>
 
 FtpClientLauncher::FtpClientLauncher(QObject *parent)
@@ -20,7 +22,9 @@ bool FtpClientLauncher::launchGeneric(const QString& program, const QString& url
         arguments << url;
     }
 
+    #ifndef Q_OS_IOS
     QProcess::startDetached(program, arguments);
+    #endif
     return true;
 }
 
