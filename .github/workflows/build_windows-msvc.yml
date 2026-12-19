@@ -3,7 +3,7 @@ name: Build Windows x64 Static C++ Qt6
 on:
   workflow_dispatch:
   push:
-    branches: [ main ]
+    branches: [ qt6 ]
 
 env:
   QT_VERSION: '6.12.0'
