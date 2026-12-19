@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 env:
-  QT_VERSION: '6.12.0'
+  QT_VERSION: '6.12.*'
   MOBILE_DIR: 'mobile'
 
 jobs:
@@ -36,6 +36,16 @@ jobs:
           echo "ANDROID_SDK_ROOT=/usr/local/lib/android/sdk" >> $GITHUB_ENV
           echo "ANDROID_NDK_ROOT=/usr/local/lib/android/sdk/ndk/26.1.10909125" >> $GITHUB_ENV
 
+      - name: Install Qt6 Host Desktop (for moc/rcc/androiddeployqt)
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          host: 'linux'
+          target: 'desktop'
+          arch: 'linux_gcc_64'
+          aqtversion: '==3.*'
+          cache: 'true'
+          
       - name: Install Qt6 for Android (arm64)
         uses: jurplel/install-qt-action@v4
         with:
@@ -44,6 +54,7 @@ jobs:
           target: 'android'
           arch: 'android_arm64_v8a'
           modules: 'qt5compat'
+          aqtversion: '==3.*'
           install-deps: 'true'
           cache: 'true'
 
