@@ -1,0 +1,70 @@
+name: Build Linux AppImage Qt6 (x64 & ARM64)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-appimage:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            qt_arch: linux_gcc_64
+            label: x64
+          - runner: ubuntu-24.04-arm
+            qt_arch: linux_gcc_arm64
+            label: arm64
+    runs-on: ${{ matrix.runner }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install System & Build Tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential cmake ninja-build pkg-config wget curl file \
+            nasm yasm \
+            libgl1-mesa-dev libegl1-mesa-dev libvulkan-dev \
+            libxkbcommon-dev libxkbcommon-x11-dev libxcb-cursor0 \
+            libpulse-dev libasound2-dev \
+            gstreamer1.0-plugins-base gstreamer1.0-plugins-good
+
+      - name: Cache Static FFmpeg 9.0.1 (${{ matrix.label }})
+        id: cache-ffmpeg
+        uses: actions/cache@v4
+        with:
+          path: ffmpeg-9.0.1-linux-*
+          key: linux-${{ matrix.label }}-ffmpeg-9.0.1-v1
+
+      - name: Build Static FFmpeg 9.0.1 (only on cache miss)
+        if: steps.cache-ffmpeg.outputs.cache-hit != 'true'
+        run: |
+          chmod +x scripts/build_ffmpeg_linux.sh
+          ./scripts/build_ffmpeg_linux.sh
+
+      - name: Install Qt 6.12.0
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.12.0'
+          host: 'linux'
+          target: 'desktop'
+          arch: ${{ matrix.qt_arch }}
+          modules: 'qtmultimedia qt5compat'
+          cache: 'true'
+
+      - name: Build AppImage
+        env:
+          QT_ROOT: ${{ env.Qt6_DIR }}
+        run: |
+          chmod +x scripts/build_linux_appimage.sh
+          ./scripts/build_linux_appimage.sh
+
+      - name: Upload AppImage Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SFDLSaugerPro-Linux-${{ matrix.label }}
+          path: SFDLSaugerPro-*.AppImage
