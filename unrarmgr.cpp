@@ -16,7 +16,12 @@ UnrarManager::~UnrarManager()
 
 void UnrarManager::startUnrar(const QList<UnrarJob> &jobs, bool useInternal, const QString &unrarPath)
 {
-    m_useInternal = useInternal;
+    #ifdef Q_OS_IOS
+        m_useInternal = true;
+    #else
+        m_useInternal = useInternal;
+    #endif
+    
     m_unrarPath = unrarPath;
 
     for (const UnrarJob &job : jobs) {
