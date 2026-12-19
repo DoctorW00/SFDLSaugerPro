@@ -2,8 +2,6 @@ name: Build Linux AppImage Qt6 (x64 & ARM64)
 
 on:
   workflow_dispatch:
-  push:
-    branches: [ qt6 ]
 
 jobs:
   build-appimage:
