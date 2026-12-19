@@ -2,7 +2,9 @@
 #define UNRAR_H
 
 #include <QObject>
+#ifndef Q_OS_IOS
 #include <QProcess>
+#endif
 #include <QRegularExpression>
 #include <QRegularExpressionMatch>
 #include <QMutex>
@@ -32,7 +34,9 @@ private slots:
     void ReadOut();
 
 private:
+#ifndef Q_OS_IOS
     QProcess *p;
+#endif
     QStringList data;
 
     QString m_program;
