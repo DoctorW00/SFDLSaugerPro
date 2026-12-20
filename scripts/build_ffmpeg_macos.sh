@@ -29,6 +29,9 @@ fi
 # 3. x265
 if [ ! -f "$PREFIX/lib/libx265.a" ]; then
     git clone --depth 1 https://github.com/videolan/x265.git "$WORK_ROOT/x265"
+    sed -i '' -e '/cmake_policy(SET CMP0025 OLD)/d' \
+              -e '/cmake_policy(SET CMP0054 OLD)/d' \
+              "$WORK_ROOT/x265/source/CMakeLists.txt"
     cmake -S "$WORK_ROOT/x265/source" -B "$WORK_ROOT/x265-b" -DENABLE_SHARED=OFF -DENABLE_CLI=OFF -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_INSTALL_PREFIX="$PREFIX"
     cmake --build "$WORK_ROOT/x265-b" -j"$NCPU" && cmake --install "$WORK_ROOT/x265-b"
 fi
