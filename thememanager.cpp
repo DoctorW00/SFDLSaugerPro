@@ -19,12 +19,13 @@
 #endif
 #include <QWindow>
 
-#ifdef Q_OS_WIN
-    #include <windows.h>
-    #include <QLibrary>
-#endif
 #ifdef Q_OS_MAC
     #include <QProcess>
+#endif
+
+#ifdef Q_OS_WIN
+    #include <QLibrary>
+    #include <windows.h>
 #endif
 
 ThemeManager *ThemeManager::instance()
