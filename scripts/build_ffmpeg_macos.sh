@@ -57,11 +57,14 @@ if [ ! -f "$PREFIX/lib/libavformat.a" ]; then
 
     "$WORK_ROOT/ffmpeg-9.0.1/configure" \
         --prefix="$PREFIX" --arch="$ARCH" --target-os=darwin \
+        --pkg-config-flags="--static" \
         --enable-gpl --enable-version3 --enable-nonfree \
         --enable-static --disable-shared --disable-programs --disable-doc \
         --enable-videotoolbox --enable-audiotoolbox \
         --enable-libx264 --enable-libx265 --enable-libsvtav1 --enable-libvvenc \
-        --extra-cflags="-I$PREFIX/include -fPIC -arch $ARCH" --extra-ldflags="-L$PREFIX/lib -arch $ARCH" \
+        --extra-cflags="-I$PREFIX/include -fPIC -arch $ARCH" \
+        --extra-ldflags="-L$PREFIX/lib -arch $ARCH" \
+        --extra-libs="-lc++ -lm -lpthread" \
         || { tail -n 60 ffbuild/config.log; exit 1; }
     make -j"$NCPU" && make install
 fi
