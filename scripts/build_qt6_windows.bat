@@ -117,6 +117,9 @@ if errorlevel 1 (
     exit /b 1
 )
 
+cd /d C:\
+rmdir /s /q "%BUILD_DIR%"
+
 echo.
 echo Fertig! Qt %QT_VERSION% wurde installiert in:
 echo %PREFIX%
