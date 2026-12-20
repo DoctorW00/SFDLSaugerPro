@@ -43,11 +43,10 @@ jobs:
         uses: msys2/setup-msys2@v2
         with:
           msystem: MINGW64
-          path-type: inherit
           update: false
+          suppress-deprecation-warnings: msystem-mingw64
           install: >-
             mingw-w64-x86_64-nasm
-            mingw-w64-x86_64-yasm
             mingw-w64-x86_64-pkg-config
             mingw-w64-x86_64-ffnvcodec-headers
             make
