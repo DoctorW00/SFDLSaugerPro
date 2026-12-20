@@ -6,13 +6,6 @@
 #include <QFileInfo>
 #include <QMutex>
 
-#ifdef Q_OS_WIN
-#include <windows.h>
-#else
-typedef unsigned int UINT;
-typedef long LPARAM;
-#endif
-
 class UnrarExtractor : public QObject
 {
     Q_OBJECT
@@ -36,7 +29,7 @@ signals:
     void error(const QString& message);
 
 private:
-    static int unrarCallback(UINT msg, LPARAM userData, LPARAM p1, LPARAM p2);
+    static int unrarCallback(quint32 msg, qintptr userData, qintptr p1, qintptr p2);
     quint64 totalBytes = 0;
     quint64 cumulativeBytes = 0;
     QString currentFileName;
