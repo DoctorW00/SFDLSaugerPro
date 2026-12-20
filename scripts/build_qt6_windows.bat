@@ -82,7 +82,7 @@ call "%SRC_DIR%\configure.bat" ^
   -prefix "%PREFIX%" ^
   -opensource -confirm-license ^
   -nomake examples -nomake tests ^
-  -submodules qtbase,qtmultimedia,qt5compat,qtshadertools ^
+  -submodules qtbase,qtmultimedia,qt5compat,qtshadertools,qttools ^
   -schannel ^
   -qt-zlib -qt-libpng -qt-libjpeg -qt-freetype -qt-harfbuzz -qt-pcre ^
   -qt-sqlite ^
@@ -91,6 +91,9 @@ call "%SRC_DIR%\configure.bat" ^
   -- ^
   -DFFMPEG_DIR="%FFMPEG_DIR%" ^
   -DQT_FEATURE_ffmpeg_deploy=OFF ^
+  -DQT_FEATURE_assistant=OFF ^
+  -DQT_FEATURE_designer=OFF ^
+  -DQT_FEATURE_pixeltool=OFF ^
   -DCMAKE_OBJECT_PATH_MAX=1000 ^
   -DCMAKE_CXX_USE_RESPONSE_FILE_FOR_OBJECTS=1 ^
   -DCMAKE_CXX_USE_RESPONSE_FILE_FOR_LIBRARIES=1 ^
