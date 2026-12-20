@@ -23,7 +23,7 @@ jobs:
           Get-ChildItem scripts\*.bat | ForEach-Object {
             (Get-Content $_.FullName -Raw) -replace "`r?`n", "`r`n" | Set-Content $_.FullName -NoNewline
           }
-      
+
       - name: Extract Version from CMakeLists.txt
         shell: pwsh
         run: |
@@ -39,9 +39,16 @@ jobs:
         with:
           arch: x64
 
-      - name: Cache Static FFmpeg 9.0.1
+      - name: Show disk space (start)
+        shell: pwsh
+        run: Get-PSDrive -PSProvider FileSystem | Format-Table Name, @{n='FreeGB';e={[math]::Round($_.Free/1GB,1)}}, @{n='UsedGB';e={[math]::Round($_.Used/1GB,1)}}
+
+      # ======================================================================
+      # FFmpeg (Restore -> Build -> Save -> Cleanup)
+      # ======================================================================
+      - name: Restore Static FFmpeg 9.0.1
         id: cache-ffmpeg
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: C:\Qt\ffmpeg-9.0.1-static-msvc
           key: win-x64-ffmpeg-9.0.1-static-mt-v1
@@ -51,27 +58,62 @@ jobs:
         shell: cmd
         run: call scripts\build_ffmpeg_windows.bat
 
-      - name: Cache Static Qt 6.12.0
+      - name: Save Static FFmpeg 9.0.1
+        if: steps.cache-ffmpeg.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: C:\Qt\ffmpeg-9.0.1-static-msvc
+          key: win-x64-ffmpeg-9.0.1-static-mt-v1
+
+      - name: Cleanup FFmpeg build files
+        if: steps.cache-ffmpeg.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: |
+          foreach ($d in 'C:\Qt\ffmpeg-9.0.1','C:\Qt\ffmpeg-9.0.1-build',
+                         'C:\Qt\vvenc','C:\Qt\vvenc-build',
+                         'C:\Qt\SVT-AV1','C:\Qt\svtav1-build',
+                         'C:\Qt\x265','C:\Qt\x265-build',
+                         'C:\Qt\x264','C:\Qt\x264-build') {
+            Remove-Item -Recurse -Force $d -ErrorAction SilentlyContinue
+          }
+
+      - name: Show disk space (after FFmpeg)
+        shell: pwsh
+        run: Get-PSDrive -PSProvider FileSystem | Format-Table Name, @{n='FreeGB';e={[math]::Round($_.Free/1GB,1)}}, @{n='UsedGB';e={[math]::Round($_.Used/1GB,1)}}
+
+      # ======================================================================
+      # Qt (Restore -> Build -> Save -> Cleanup)
+      # ======================================================================
+      - name: Restore Static Qt 6.12.0
         id: cache-qt
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: C:\Qt\qt6-6.12.0-static-ffmpeg
           key: win-x64-qt-6.12.0-static-ffmpeg-9.0.1-v1
 
-      - name: Show disk space
-        shell: pwsh
-        run: Get-PSDrive -PSProvider FileSystem | Format-Table Name, @{n='FreeGB';e={[math]::Round($_.Free/1GB,1)}}, @{n='UsedGB';e={[math]::Round($_.Used/1GB,1)}}
-
-      - name: Free disk space
-        shell: pwsh
-        run: |
-          Remove-Item -Recurse -Force "C:\Android" -ErrorAction SilentlyContinue
-      
       - name: Build Static Qt 6.12.0 (only on cache miss)
         if: steps.cache-qt.outputs.cache-hit != 'true'
         shell: cmd
         run: call scripts\build_qt6_windows.bat
 
+      - name: Save Static Qt 6.12.0
+        if: steps.cache-qt.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: C:\Qt\qt6-6.12.0-static-ffmpeg
+          key: win-x64-qt-6.12.0-static-ffmpeg-9.0.1-v1
+
+      - name: Cleanup Qt build files
+        if: steps.cache-qt.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: |
+          foreach ($d in 'C:\Qt\qt6-build-6.12.0-static-ffmpeg','C:\Qt\qt-everywhere-src-6.12.0') {
+            Remove-Item -Recurse -Force $d -ErrorAction SilentlyContinue
+          }
+
+      # ======================================================================
+      # Anwendung
+      # ======================================================================
       - name: Build SFDLSaugerPro (Static Single-File EXE)
         shell: cmd
         run: |
