@@ -89,7 +89,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: C:\Qt\qt6-6.12.0-static-ffmpeg
-          key: win-x64-qt-6.12.0-static-ffmpeg-9.0.1-v1
+          key: win-x64-qt-6.12.0-static-ffmpeg-9.0.1-v2
 
       - name: Build Static Qt 6.12.0 (only on cache miss)
         if: steps.cache-qt.outputs.cache-hit != 'true'
