@@ -181,7 +181,7 @@ void UnrarExtractor::handleProgressUpdate()
     emit updateUnRarProgress(id, currentFileName, progress);
 }
 
-int UnrarExtractor::unrarCallback(UINT msg, LPARAM userData, LPARAM p1, LPARAM p2)
+int UnrarExtractor::unrarCallback(quint32 msg, qintptr userData, qintptr p1, qintptr p2)
 {
     Q_UNUSED(p1);
     Q_UNUSED(p2);
