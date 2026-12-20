@@ -51,10 +51,20 @@ if(BUILD_STATIC_APP)
     target_compile_definitions(unrar_lib PUBLIC RARDLL SILENT _UNICODE UNICODE)
 
     if(WIN32)
-        target_compile_definitions(unrar_lib PUBLIC _WIN_ALL WINVER=0x0601)
-    else()
-        target_compile_definitions(unrar_lib PUBLIC _UNIX)
-    endif()
+	    target_compile_definitions(unrar_lib PUBLIC 
+	        _WIN_ALL 
+	        WINVER=0x0601 
+	        WIN32_LEAN_AND_MEAN 
+	        NOMINMAX
+	    )
+	    target_compile_definitions(SFDLSaugerPro PRIVATE 
+	        WIN32_LEAN_AND_MEAN 
+	        NOMINMAX
+	    )
+	else()
+	    target_compile_definitions(unrar_lib PUBLIC _UNIX)
+	endif()
+
 
     set_target_properties(unrar_lib PROPERTIES
         CXX_STANDARD 14
