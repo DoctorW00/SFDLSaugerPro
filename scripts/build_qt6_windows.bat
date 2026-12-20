@@ -24,11 +24,11 @@ echo Source:  %SRC_DIR%
 echo Build:   %BUILD_DIR%
 echo Install: %PREFIX%
 echo FFmpeg:  %FFMPEG_RAW_DIR%
-echo QT6_EVERYWHERE: %QT6_EVERYWHERE%
+echo QT6_EVERYWHERE_TAR_XZ_URL: %QT6_EVERYWHERE_TAR_XZ_URL%
 
 if not exist "%SRC_DIR%\configure.bat" (
     echo === Lade Qt %QT_VERSION% Quellen ===
-    curl -L -o "C:\Qt\qt-everywhere-src-%QT_VERSION%.tar.xz" "%QT6_EVERYWHERE%"
+    curl -fL -o "C:\Qt\qt-everywhere-src-%QT_VERSION%.tar.xz" "%QT6_EVERYWHERE_TAR_XZ_URL%"
     tar -xf "C:\Qt\qt-everywhere-src-%QT_VERSION%.tar.xz" -C "C:\Qt"
     del "C:\Qt\qt-everywhere-src-%QT_VERSION%.tar.xz"
 )
