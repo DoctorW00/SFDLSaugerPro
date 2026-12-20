@@ -28,7 +28,11 @@ if "%VSCMD_VER%"=="" (
 if not exist "%FFMPEG_INSTALL%" mkdir "%FFMPEG_INSTALL%"
 set MSYS2_PATH_TYPE=inherit
 
-"%MSYS2_DIR%\usr\bin\bash.exe" -lc "pacman -S --needed --noconfirm mingw-w64-x86_64-nasm mingw-w64-x86_64-pkg-config mingw-w64-x86_64-ffnvcodec-headers make diffutils perl"
+"%MSYS2_DIR%\usr\bin\bash.exe" -lc "pacman -S --needed --noconfirm mingw-w64-x86_64-nasm mingw-w64-x86_64-pkg-config mingw-w64-x86_64-ffnvcodec-headers make diffutils perl gawk sed grep"
+if errorlevel 1 (
+    echo [FEHLER] pacman konnte die MSYS2-Pakete nicht installieren
+    exit /b 1
+)
 
 :: ============================================================================
 :: 0a: VVenC (H.266) nativ mit MSVC -MT
