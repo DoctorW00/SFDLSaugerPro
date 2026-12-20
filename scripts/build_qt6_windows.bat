@@ -78,11 +78,11 @@ call "%SRC_DIR%\configure.bat" ^
   -static-runtime ^
   -release ^
   -optimize-size ^
+  -no-pch ^
   -prefix "%PREFIX%" ^
   -opensource -confirm-license ^
   -nomake examples -nomake tests ^
-  -skip qtwebengine -skip qtquick3dphysics ^
-  -skip qt3d -skip qtquick3d -skip qtcharts -skip qtdoc -skip qtgraphs ^
+  -submodules qtbase,qtmultimedia,qt5compat,qtshadertools ^
   -schannel ^
   -qt-zlib -qt-libpng -qt-libjpeg -qt-freetype -qt-harfbuzz -qt-pcre ^
   -qt-sqlite ^
