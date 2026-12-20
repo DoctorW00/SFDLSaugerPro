@@ -1,5 +1,5 @@
 @echo off
-setlocal
+setlocal enabledelayedexpansion
 
 :: ============================================================================
 :: KONFIGURATION (Bitte die 4 Git-URLs einsetzen)
@@ -28,18 +28,23 @@ if "%VSCMD_VER%"=="" (
 if not exist "%FFMPEG_INSTALL%" mkdir "%FFMPEG_INSTALL%"
 set MSYS2_PATH_TYPE=inherit
 
-"%MSYS2_DIR%\usr\bin\bash.exe" -lc "pacman -S --needed --noconfirm mingw-w64-x86_64-nasm mingw-w64-x86_64-yasm mingw-w64-x86_64-pkg-config mingw-w64-x86_64-ffnvcodec-headers make diffutils perl"
+"%MSYS2_DIR%\usr\bin\bash.exe" -lc "pacman -S --needed --noconfirm mingw-w64-x86_64-nasm mingw-w64-x86_64-pkg-config mingw-w64-x86_64-ffnvcodec-headers make diffutils perl"
 
 :: ============================================================================
 :: 0a: VVenC (H.266) nativ mit MSVC -MT
 :: ============================================================================
 if not exist "%FFMPEG_INSTALL%\lib\vvenc.lib" (
     echo === Baue VVenC [H.266] ===
-    if not exist "C:\Qt\vvenc" git clone --depth 1 "%VVENC_URL%" C:\Qt\vvenc
+    if not exist "C:\Qt\vvenc" (
+        git clone --depth 1 "%VVENC_REPO_URL%" C:\Qt\vvenc
+        if errorlevel 1 exit /b 1
+    )
     cmake -S C:\Qt\vvenc -B C:\Qt\vvenc-build -DBUILD_SHARED_LIBS=OFF -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded -DVVENC_INSTALL_FULLFEATURE_APP=OFF -DCMAKE_INSTALL_PREFIX="%FFMPEG_INSTALL%"
+    if errorlevel 1 exit /b 1
     cmake --build C:\Qt\vvenc-build --config Release --parallel
+    if errorlevel 1 exit /b 1
     cmake --install C:\Qt\vvenc-build --config Release
-    if %ERRORLEVEL% neq 0 exit /b %ERRORLEVEL%
+    if errorlevel 1 exit /b 1
 )
 
 :: ============================================================================
@@ -49,9 +54,11 @@ if not exist "%FFMPEG_INSTALL%\lib\SvtAv1Enc.lib" (
     echo === Baue SVT-AV1 [AV1] ===
     if not exist "C:\Qt\SVT-AV1" git clone --depth 1 "%SVTAV1_URL%" C:\Qt\SVT-AV1
     cmake -S C:\Qt\SVT-AV1 -B C:\Qt\svtav1-build -DBUILD_SHARED_LIBS=OFF -DBUILD_APPS=OFF -DBUILD_DEC=OFF -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded -DCMAKE_INSTALL_PREFIX="%FFMPEG_INSTALL%"
+    if errorlevel 1 exit /b 1
     cmake --build C:\Qt\svtav1-build --config Release --parallel
+    if errorlevel 1 exit /b 1
     cmake --install C:\Qt\svtav1-build --config Release
-    if %ERRORLEVEL% neq 0 exit /b %ERRORLEVEL%
+    if errorlevel 1 exit /b 1
 )
 
 :: ============================================================================
@@ -66,9 +73,11 @@ if not exist "%FFMPEG_INSTALL%\lib\x265-static.lib" (
     )
     powershell -Command "(Get-Content 'C:\Qt\x265\source\CMakeLists.txt') -replace 'cmake_policy\(SET CMP0025 OLD\)', '' -replace 'cmake_policy\(SET CMP0054 OLD\)', '' | Set-Content 'C:\Qt\x265\source\CMakeLists.txt'"
     cmake -S C:\Qt\x265\source -B C:\Qt\x265-build -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DENABLE_SHARED=OFF -DENABLE_CLI=OFF -DSTATIC_LINK_CRT=ON -DHIGH_BIT_DEPTH=OFF -DENABLE_ASSEMBLY=OFF -DCMAKE_INSTALL_PREFIX="%FFMPEG_INSTALL%"
+    if errorlevel 1 exit /b 1
     cmake --build C:\Qt\x265-build --config Release --parallel
+    if errorlevel 1 exit /b 1
     cmake --install C:\Qt\x265-build --config Release
-    if %ERRORLEVEL% neq 0 exit /b %ERRORLEVEL%
+    if errorlevel 1 exit /b 1
 )
 
 if exist "%FFMPEG_INSTALL%\lib\x265-static.lib" (
@@ -82,7 +91,7 @@ if not exist "%FFMPEG_INSTALL%\lib\libx264.lib" (
     echo === Baue x264 [AVC] ===
     if not exist "C:\Qt\x264" git clone --depth 1 "%X264_URL%" C:\Qt\x264
     "%MSYS2_DIR%\usr\bin\bash.exe" -lc "mkdir -p /c/Qt/x264-build && cd /c/Qt/x264-build && CC=cl /c/Qt/x264/configure --prefix='%MSYS_INSTALL%' --enable-static --disable-cli --extra-cflags='-MT' && make -j%NUMBER_OF_PROCESSORS% && make install"
-    if %ERRORLEVEL% neq 0 exit /b %ERRORLEVEL%
+    if errorlevel 1 exit /b 1
 )
 
 if not exist "%FFMPEG_SRC%\configure" (
@@ -113,7 +122,7 @@ if %ERRORLEVEL% neq 0 (
 cd /d "%FFMPEG_INSTALL%\lib"
 for %%f in (lib*.a) do (
     set "name=%%~nf"
-    if not exist "%%name:~3%%.lib" call ren "%%f" "%%name:~3%%.lib"
+    if not exist "!name:~3!.lib" ren "%%f" "!name:~3!.lib"
 )
 
 echo === FERTIG! ===
