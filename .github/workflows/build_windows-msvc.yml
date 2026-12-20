@@ -75,6 +75,15 @@ jobs:
           path: C:\Qt\qt6-6.12.0-static-ffmpeg
           key: win-x64-qt-6.12.0-static-ffmpeg-9.0.1-v1
 
+      - name: Show disk space
+        shell: pwsh
+        run: Get-PSDrive -PSProvider FileSystem | Format-Table Name, @{n='FreeGB';e={[math]::Round($_.Free/1GB,1)}}, @{n='UsedGB';e={[math]::Round($_.Used/1GB,1)}}
+
+      - name: Free disk space
+        shell: pwsh
+        run: |
+          Remove-Item -Recurse -Force "C:\Android" -ErrorAction SilentlyContinue
+      
       - name: Build Static Qt 6.12.0 (only on cache miss)
         if: steps.cache-qt.outputs.cache-hit != 'true'
         shell: cmd
