@@ -11,7 +11,7 @@ env:
 jobs:
   build-windows:
     runs-on: windows-latest
-    timeout-minutes: 200
+    timeout-minutes: 360
 
     steps:
       - name: Checkout Repository
@@ -34,6 +34,10 @@ jobs:
             echo "APP_VERSION=1.7.0" >> $env:GITHUB_ENV
           }
 
+      - name: Disable Defender realtime scan
+        shell: pwsh
+        run: Set-MpPreference -DisableRealtimeMonitoring $true -ErrorAction SilentlyContinue
+          
       - name: Setup MSVC x64 Environment
         uses: ilammy/msvc-dev-cmd@v1
         with:
