@@ -50,12 +50,18 @@ if [ ! -f "$PREFIX/lib/libavformat.a" ]; then
     tar -xf "$WORK_ROOT/ffmpeg.tar.xz" -C "$WORK_ROOT"
     mkdir -p "$WORK_ROOT/ffmpeg-b" && cd "$WORK_ROOT/ffmpeg-b"
     export PKG_CONFIG_PATH="$PREFIX/lib/pkgconfig"
+    echo "== vvenc-Dateien im Prefix =="
+    find "$PREFIX" -iname '*vvenc*' | head -n 20
+    echo "== pkg-config libvvenc =="
+    pkg-config --print-errors --modversion libvvenc || true
+
     "$WORK_ROOT/ffmpeg-9.0.1/configure" \
         --prefix="$PREFIX" --arch="$ARCH" --target-os=darwin \
         --enable-gpl --enable-version3 --enable-nonfree \
         --enable-static --disable-shared --disable-programs --disable-doc \
         --enable-videotoolbox --enable-audiotoolbox \
         --enable-libx264 --enable-libx265 --enable-libsvtav1 --enable-libvvenc \
-        --extra-cflags="-I$PREFIX/include -fPIC -arch $ARCH" --extra-ldflags="-L$PREFIX/lib -arch $ARCH"
+        --extra-cflags="-I$PREFIX/include -fPIC -arch $ARCH" --extra-ldflags="-L$PREFIX/lib -arch $ARCH" \
+        || { tail -n 60 ffbuild/config.log; exit 1; }
     make -j"$NCPU" && make install
 fi
