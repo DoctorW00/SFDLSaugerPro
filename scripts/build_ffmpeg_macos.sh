@@ -36,6 +36,12 @@ if [ ! -f "$PREFIX/lib/libx265.a" ]; then
     cmake --build "$WORK_ROOT/x265-b" -j"$NCPU" && cmake --install "$WORK_ROOT/x265-b"
 fi
 
+# x265.pc file
+mkdir -p "$PREFIX/lib/pkgconfig"
+if [ ! -f "$PREFIX/lib/pkgconfig/x265.pc" ]; then
+    printf 'prefix=%s\nlibdir=${prefix}/lib\nincludedir=${prefix}/include\n\nName: x265\nDescription: H.265/HEVC encoder\nVersion: 4.1\nLibs: -L${libdir} -lx265\nLibs.private: -lc++ -lm -ldl\nCflags: -I${includedir}\n' "$PREFIX" > "$PREFIX/lib/pkgconfig/x265.pc"
+fi
+
 # 4. x264
 if [ ! -f "$PREFIX/lib/libx264.a" ]; then
     git clone --depth 1 https://code.videolan.org/videolan/x264.git "$WORK_ROOT/x264"
