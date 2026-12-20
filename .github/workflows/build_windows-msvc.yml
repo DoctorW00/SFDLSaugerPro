@@ -39,23 +39,6 @@ jobs:
         with:
           arch: x64
 
-      - name: Setup MSYS2 Tools (NASM, NVENC-Headers & pkg-config)
-        uses: msys2/setup-msys2@v2
-        with:
-          msystem: MINGW64
-          update: false
-          suppress-deprecation-warnings: msystem-mingw64
-          install: >-
-            mingw-w64-x86_64-nasm
-            mingw-w64-x86_64-pkg-config
-            mingw-w64-x86_64-ffnvcodec-headers
-            make
-            diffutils
-            perl
-            gawk
-            sed
-            grep
-
       - name: Cache Static FFmpeg 9.0.1
         id: cache-ffmpeg
         uses: actions/cache@v4
