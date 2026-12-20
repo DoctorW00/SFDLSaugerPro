@@ -15,7 +15,7 @@ export LDFLAGS="-arch $ARCH"
 # 1. VVenC
 if [ ! -f "$PREFIX/lib/libvvenc.a" ]; then
     git clone --depth 1 https://github.com/fraunhoferhhi/vvenc.git "$WORK_ROOT/vvenc"
-    cmake -S "$WORK_ROOT/vvenc" -B "$WORK_ROOT/vvenc-b" -DBUILD_SHARED_LIBS=OFF -DVVENC_INSTALL_FULLFEATURE_APP=OFF -DCMAKE_INSTALL_PREFIX="$PREFIX"
+    cmake -S "$WORK_ROOT/vvenc" -B "$WORK_ROOT/vvenc-b" -DBUILD_SHARED_LIBS=OFF -DVVENC_INSTALL_FULLFEATURE_APP=OFF -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_PREFIX="$PREFIX"
     cmake --build "$WORK_ROOT/vvenc-b" -j"$NCPU" && cmake --install "$WORK_ROOT/vvenc-b"
 fi
 
