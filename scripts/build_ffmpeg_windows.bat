@@ -2,7 +2,7 @@
 setlocal enabledelayedexpansion
 
 :: ============================================================================
-:: KONFIGURATION (Bitte die 4 Git-URLs einsetzen)
+:: KONFIGURATION
 :: ============================================================================
 set "MSYS2_DIR=C:\msys64"
 set "FFMPEG_SRC=C:\Qt\ffmpeg-9.0.1"
