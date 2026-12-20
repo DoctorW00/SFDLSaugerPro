@@ -1,12 +1,5 @@
 #include "unrarextractor.h"
 
-#include "dll.hpp"
-#ifdef HANDLE
-#undef HANDLE
-#endif
-
-typedef void* RARHandle;
-
 // #include "rar.hpp"
 #include <QFile>
 #include <QDir>
@@ -18,9 +11,16 @@ typedef void* RARHandle;
 #include <QTimer>
 #include <QDateTime>
 
+#include "dll.hpp"
+#ifdef HANDLE
+#undef HANDLE
+#endif
+
 #ifdef Q_OS_WIN
 #include <windows.h>
 #endif
+
+typedef void* RARHandle;
 
 #ifndef ROADF_UNICODE
 #define ROADF_UNICODE 0x0002
