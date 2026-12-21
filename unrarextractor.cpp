@@ -11,13 +11,13 @@
 #include <QTimer>
 #include <QDateTime>
 
+#ifdef Q_OS_WIN
+#include <windows.h>
+#endif
+
 #include "dll.hpp"
 #ifdef HANDLE
 #undef HANDLE
-#endif
-
-#ifdef Q_OS_WIN
-#include <windows.h>
 #endif
 
 typedef void* RARHandle;
