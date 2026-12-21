@@ -1,4 +1,8 @@
 cmake_minimum_required(VERSION 3.21)
+if(POLICY CMP0144)
+    cmake_policy(SET CMP0144 NEW)
+endif()
+
 project(SFDLSaugerPro VERSION 1.7.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
@@ -51,20 +55,15 @@ if(BUILD_STATIC_APP)
     target_compile_definitions(unrar_lib PUBLIC RARDLL SILENT _UNICODE UNICODE)
 
     if(WIN32)
-	    target_compile_definitions(unrar_lib PUBLIC 
-	        _WIN_ALL 
-	        WINVER=0x0601 
-	        WIN32_LEAN_AND_MEAN 
-	        NOMINMAX
-	    )
-	    target_compile_definitions(SFDLSaugerPro PRIVATE 
-	        WIN32_LEAN_AND_MEAN 
-	        NOMINMAX
-	    )
-	else()
-	    target_compile_definitions(unrar_lib PUBLIC _UNIX)
-	endif()
-
+        target_compile_definitions(unrar_lib PUBLIC
+            _WIN_ALL
+            WINVER=0x0601
+            WIN32_LEAN_AND_MEAN
+            NOMINMAX
+        )
+    else()
+        target_compile_definitions(unrar_lib PUBLIC _UNIX)
+    endif()
 
     set_target_properties(unrar_lib PROPERTIES
         CXX_STANDARD 14
@@ -74,14 +73,14 @@ if(BUILD_STATIC_APP)
     )
 
     if(MSVC)
-		if(STATIC_MSVC_RUNTIME)
-			target_compile_options(unrar_lib PRIVATE /W0 /MT)
-		else()
-			target_compile_options(unrar_lib PRIVATE /W0 /MD)
-		endif()
-	else()
-		target_compile_options(unrar_lib PRIVATE -w -Wno-error)
-	endif()
+        if(BUILD_STATIC_APP)
+            target_compile_options(unrar_lib PRIVATE /W0 /MT)
+        else()
+            target_compile_options(unrar_lib PRIVATE /W0 /MD)
+        endif()
+    else()
+        target_compile_options(unrar_lib PRIVATE -w -Wno-error)
+    endif()
 else()
     add_library(unrar_lib INTERFACE)
     target_include_directories(unrar_lib INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/unrardll")
@@ -196,7 +195,7 @@ set_target_properties(SFDLSaugerPro PROPERTIES
     MACOSX_BUNDLE TRUE
 )
 
-if(MSVC AND STATIC_MSVC_RUNTIME)
+if(MSVC AND BUILD_STATIC_APP)
     set_property(TARGET SFDLSaugerPro PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 endif()
 
@@ -219,6 +218,13 @@ target_compile_definitions(SFDLSaugerPro PRIVATE
     IRC_STATIC BUILD_IRC_CORE BUILD_IRC_MODEL BUILD_IRC_UTIL
     QAPPLICATION_CLASS=QApplication
 )
+
+if(WIN32)
+    target_compile_definitions(SFDLSaugerPro PRIVATE
+        WIN32_LEAN_AND_MEAN
+        NOMINMAX
+    )
+endif()
 
 set_source_files_properties(libcommuni/src/core/ircfilter.cpp PROPERTIES SKIP_AUTOMOC ON)
 
@@ -257,7 +263,6 @@ if(FFMPEG_ROOT OR DEFINED ENV{FFMPEG_ROOT})
         set(FFMPEG_LIBS -Wl,--start-group ${_ff_libs} -Wl,--end-group)
         message(STATUS "FFmpeg libs: ${FFMPEG_LIBS}")
     else()
-        # --- bisheriger Code für Windows/macOS unverändert ---
         find_path(FFMPEG_INCLUDE_DIR libavformat/avformat.h
             HINTS "${FFMPEG_ROOT}/include" ENV FFMPEG_ROOT
             PATH_SUFFIXES include NO_DEFAULT_PATH REQUIRED)
@@ -277,7 +282,7 @@ if(FFMPEG_ROOT OR DEFINED ENV{FFMPEG_ROOT})
                 list(APPEND FFMPEG_LIBS "${FFMPEG_${EXT_CODEC}_LIB}")
             endif()
         endforeach()
-		if(APPLE)
+        if(APPLE)
             list(APPEND FFMPEG_LIBS z bz2 iconv)
         endif()
     endif()
@@ -337,3 +342,4 @@ qt_finalize_executable(SFDLSaugerPro)
 
 include(GNUInstallDirs)
 install(TARGETS SFDLSaugerPro BUNDLE DESTINATION . RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+
