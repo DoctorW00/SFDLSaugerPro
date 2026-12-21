@@ -321,6 +321,10 @@ add_custom_target(translations ALL DEPENDS ${QM_TARGET_DEPS})
 target_sources(SFDLSaugerPro PRIVATE ${I18N_QRC_FILE})
 add_dependencies(SFDLSaugerPro translations)
 
+if(WIN32 AND FFMPEG_ROOT)
+    target_link_directories(SFDLSaugerPro PRIVATE "${FFMPEG_ROOT}/lib")
+endif()
+
 target_link_libraries(SFDLSaugerPro PRIVATE
     Qt6::Core Qt6::Widgets Qt6::Gui Qt6::Network Qt6::Xml
     Qt6::Multimedia Qt6::MultimediaWidgets Qt6::Concurrent Qt6::Core5Compat
