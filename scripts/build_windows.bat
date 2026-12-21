@@ -22,6 +22,10 @@ if not exist "%FFMPEG_ROOT%\lib\avformat.lib" (
     )
 )
 
+if exist "%FFMPEG_ROOT%\lib\libSvtAv1Enc.lib" (
+    if not exist "%FFMPEG_ROOT%\lib\SvtAv1Enc.lib" copy /y "%FFMPEG_ROOT%\lib\libSvtAv1Enc.lib" "%FFMPEG_ROOT%\lib\SvtAv1Enc.lib"
+)
+
 cmake -B "%BUILD_DIR%" -G Ninja ^
     -DCMAKE_BUILD_TYPE=Release ^
     -DCMAKE_PREFIX_PATH="%QT_ROOT%" ^
