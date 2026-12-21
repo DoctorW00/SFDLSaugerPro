@@ -224,6 +224,9 @@ if(WIN32)
         WIN32_LEAN_AND_MEAN
         NOMINMAX
     )
+    if(MSVC)
+        target_compile_options(SFDLSaugerPro PRIVATE /FIwindows.h)
+    endif()
 endif()
 
 set_source_files_properties(libcommuni/src/core/ircfilter.cpp PROPERTIES SKIP_AUTOMOC ON)
