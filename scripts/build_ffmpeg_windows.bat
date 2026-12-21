@@ -129,5 +129,7 @@ for %%f in (lib*.a) do (
     if not exist "!name:~3!.lib" ren "%%f" "!name:~3!.lib"
 )
 
+powershell -Command "Get-ChildItem '%FFMPEG_INSTALL%\lib\pkgconfig\*.pc' | ForEach-Object { (Get-Content $_.FullName) -replace '-libpath:', '-L' | Set-Content $_.FullName }"
+
 echo === FERTIG! ===
 if "%CI%"=="" pause
