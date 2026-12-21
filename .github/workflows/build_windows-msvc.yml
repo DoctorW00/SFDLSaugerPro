@@ -55,7 +55,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: C:\Qt\ffmpeg-9.0.1-static-msvc
-          key: win-x64-ffmpeg-9.0.1-static-mt-v1
+          key: win-x64-ffmpeg-9.0.1-static-mt-v2
 
       - name: Build Static FFmpeg 9.0.1 (only on cache miss)
         if: steps.cache-ffmpeg.outputs.cache-hit != 'true'
@@ -67,7 +67,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: C:\Qt\ffmpeg-9.0.1-static-msvc
-          key: win-x64-ffmpeg-9.0.1-static-mt-v1
+          key: win-x64-ffmpeg-9.0.1-static-mt-v2
 
       - name: Cleanup FFmpeg build files
         if: steps.cache-ffmpeg.outputs.cache-hit != 'true'
@@ -93,7 +93,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: C:\Qt\qt6-6.12.0-static-ffmpeg
-          key: win-x64-qt-6.12.0-static-ffmpeg-9.0.1-v2
+          key: win-x64-qt-6.12.0-static-ffmpeg-9.0.1-v3
 
       - name: Build Static Qt 6.12.0 (only on cache miss)
         if: steps.cache-qt.outputs.cache-hit != 'true'
@@ -105,7 +105,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: C:\Qt\qt6-6.12.0-static-ffmpeg
-          key: win-x64-qt-6.12.0-static-ffmpeg-9.0.1-v1
+          key: win-x64-qt-6.12.0-static-ffmpeg-9.0.1-v2
 
       - name: Cleanup Qt build files
         if: steps.cache-qt.outputs.cache-hit != 'true'
