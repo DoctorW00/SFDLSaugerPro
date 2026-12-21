@@ -31,7 +31,7 @@ cmake -B "%BUILD_DIR%" -G Ninja ^
 if errorlevel 1 exit /b 1
 
 cmake --build "%BUILD_DIR%" --config Release --parallel
-if errorlevel 1 exit /b 1
+if %ERRORLEVEL% neq 0 exit /b %ERRORLEVEL%
 
 echo === Build erfolgreich: %BUILD_DIR%\SFDLSaugerPro.exe ===
 endlocal
