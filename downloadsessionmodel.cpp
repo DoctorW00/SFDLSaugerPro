@@ -358,7 +358,7 @@ bool DownloadSessionModel::allFilesComplete() const
 {
     for (const FileRow &file : m_files) {
         if (!file.checked) continue;
-        if (file.statusId != 10 && file.statusId != 9) {
+        if (file.statusId != 10) {
             return false;
         }
     }
