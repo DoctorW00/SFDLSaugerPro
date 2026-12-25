@@ -1086,13 +1086,36 @@ void SFDLSauger::startDownload(QString tabID, bool userInitiated)
                     m_downloadManager->unregisterWorker(worker);
                     worker->deleteLater();
                     thread->deleteLater();
-
-                    if(m_downloadManager->isPendingRestart(id))
-                    {
+                
+                    if (m_downloadManager->isPendingRestart(id)) {
                         m_downloadManager->setPendingRestart(id, false);
+                    }
+                
+                    if (m_downloadManager->isTabStopped(id) || allDownloadsDone(id)) {
+                        return;
+                    }
+                
+                    bool hasPendingFreshFiles = false;
+                    if (DownloadSessionModel *model = m_tabModels.value(id)) {
+                        for (int i = 0; i < model->rowCount(); ++i) {
+                            if (model->isFileChecked(i) && model->getFileStatusId(i) == 0) {
+                                hasPendingFreshFiles = true;
+                                break;
+                            }
+                        }
+                    }
+                
+                    if (hasPendingFreshFiles) {
                         startDownload(id);
+                    } else if (settingsWindow->_ftpRetry) {
+                        QTimer::singleShot(3000, this, [this, id]() {
+                            if (!m_downloadManager->isTabStopped(id)) {
+                                startDownload(id);
+                            }
+                        });
                     }
                 });
+
 
                 thread->start();
                 m_downloadManager->registerWorker(worker);
@@ -1428,13 +1451,6 @@ void SFDLSauger::applyFileStatus(QString tabID, int nRow, QString statusMsg, int
             return;
         }
         startDownload(tabID);
-    }
-
-    if(settingsWindow->_ftpRetry && (status == 2 || status == 3))
-    {
-        QTimer::singleShot(3000, this, [this, tabID]() {
-            if(!m_downloadManager->isTabStopped(tabID)) startDownload(tabID);
-        });
     }
 }
 
