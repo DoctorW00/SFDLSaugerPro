@@ -474,7 +474,9 @@ void HeadlessApp::applyFileStatus(const QString &tabID, int row, int status, con
 
 bool HeadlessApp::allDownloadsDone(const QString &tabID)
 {
-    return m_downloadManager->allDownloadsDone(tabID);
+    DownloadSessionModel *model = m_tabModels.value(tabID);
+    if(!model) return false;
+    return model->allFilesComplete();
 }
 
 void HeadlessApp::sendNotifications(const QString &tabID)
