@@ -1098,13 +1098,13 @@ void SFDLSauger::startDownload(QString tabID, bool userInitiated)
                     bool hasPendingFreshFiles = false;
                     if (DownloadSessionModel *model = m_tabModels.value(id)) {
                         for (int i = 0; i < model->rowCount(); ++i) {
-                            if (model->isFileChecked(i) && model->getFileStatusId(i) == 0) {
+                            if (model->isFileChecked(i) && (model->getFileStatusId(i) == 0 || model->getFileStatusId(i) == 9)) {
                                 hasPendingFreshFiles = true;
                                 break;
                             }
                         }
                     }
-                
+
                     if (hasPendingFreshFiles) {
                         startDownload(id);
                     } else if (settingsWindow->_ftpRetry) {
