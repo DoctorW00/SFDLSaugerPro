@@ -331,6 +331,14 @@ void FTPDownload::isDone(bool)
             emit statusUpdateFile(id, _tableRow, tr("FTP Fehler!"), 2);
         }
     }
+    else if (!m_isChunked && m_totalSize > 0 && file && file->size() < m_totalSize)
+    {
+        emit sendLogText(tr("[%1] Download unvollständig (%2 / %3 Bytes)!")
+                         .arg(fileNameForLog)
+                         .arg(file->size())
+                         .arg(m_totalSize));
+        emit statusUpdateFile(id, _tableRow, tr("Unvollständig!"), 2);
+    }
     else
     {
         emit statusUpdateFile(id, _tableRow, tr("Fertig!"), 10);
